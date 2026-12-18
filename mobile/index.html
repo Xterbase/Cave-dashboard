@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<title>동굴 환경 모니터링 · 폴드</title>
+<!-- 갤럭시 Z 폴드 시연판. 기존 파일은 건드리지 않고 ../js 의 공용 모듈(config, util, store, sources)을 상대경로로 재사용합니다.
+     DB 접속 정보는 이 폴더 어디에도 없습니다(서버 backend/.env 에만 있음). -->
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="fold.css?v=20261217e">
+</head>
+<body>
+<header class="top" id="top">
+  <div class="brand">
+    <span class="bt"><span class="long">동굴 환경 </span>모니터링</span>
+  </div>
+  <div class="tright">
+    <span class="sub num hclock" id="clock">—</span>
+    <span id="srcBadge" class="pill" title="데이터 출처">—</span>
+    <span id="onlineBadge" class="pill ok"><i class="dot"></i><span>—</span></span>
+    <span id="stCounts" class="stc" role="group" aria-label="센서 상태 요약"></span>
+    <button class="btn icon" id="theme" type="button" aria-label="라이트·다크 전환">◐</button>
+  </div>
+</header>
+
+<div class="layout" id="layout">
+  <!-- 왼쪽: 그래프와 볼거리 (펼친 화면). 접은 화면에서는 한 줄로 이어집니다 -->
+  <div class="pane pane-left" id="paneL" aria-label="그래프 영역" tabindex="0">
+    <section class="card mapcard" data-card="map">
+      <div class="hd"><div><h2>동굴 지도</h2><p class="mkinds"><span class="kd air"></span>대기 환경 <span class="kd water"></span>수질 환경 <span class="kd cam"></span>CCTV · 센서를 누르면 추이가 열립니다</p></div><div class="legend" id="legend"></div></div>
+      <div class="mapwrap" id="mapWrap">
+        <div class="mapbox" id="mapBox"><div class="mapin" id="map"><img src="../assets/cave-map.png?v=20261211d" alt="동굴 평면도" id="mapImg"><div id="markers"></div></div></div>
+        <div class="mapzoom" role="group" aria-label="지도 확대·축소">
+          <button type="button" id="mzIn" aria-label="지도 확대">+</button>
+          <button type="button" id="mzOut" aria-label="지도 축소">−</button>
+          <button type="button" id="mzReset" aria-label="지도 원래 크기" hidden>1×</button>
+        </div>
+      </div>
+    </section>
+    <section class="card" data-card="chart" tabindex="-1">
+      <div class="hd"><div><h2 id="chartTitle">추이</h2><p id="chartSub"></p></div></div>
+      <div class="chart" id="chart"><div id="svgHost"></div><div class="vline" id="vline"></div><div class="tip" id="tip"></div></div>
+      <div class="stats" id="stats"></div>
+    </section>
+    <!-- 2026-12-11: 라돈 카드(웹 라돈 탭과 같은 구조). 라돈은 S6 에만 있어, S6 을 고를 때만 카드가 보입니다(fold.js render) -->
+    <section class="card" data-card="radon" aria-labelledby="rTitle">
+      <div class="hd"><div><h2 id="rTitle">라돈</h2><p id="rSub"></p></div></div>
+      <div class="empty" id="rEmpty" hidden>라돈을 측정하는 센서가 없습니다.</div>
+      <div id="rBody">
+        <div class="grid rkpis" id="rKpis"></div>
+        <div class="tabs" id="rRange" role="group" aria-label="라돈 기간"></div>
+        <div class="crow xrow" id="rX"></div>
+        <!-- 그래프 3개: 라돈 / 온도(라돈센서) / 습도(라돈센서) -->
+        <div class="rblk"><h3 class="rh" id="rT">라돈 추이</h3><div class="chart" id="rChart"><div id="rHost"></div><div class="vline" id="rVline"></div><div class="tip" id="rTip"></div></div><div class="stats" id="rStats"></div></div>
+        <div class="rblk"><h3 class="rh" id="rtT">온도(라돈센서) 추이</h3><div class="chart" id="rtChart"><div id="rtHost"></div><div class="vline" id="rtVline"></div><div class="tip" id="rtTip"></div></div><div class="stats" id="rtStats"></div></div>
+        <div class="rblk"><h3 class="rh" id="rhT">습도(라돈센서) 추이</h3><div class="chart" id="rhChart"><div id="rhHost"></div><div class="vline" id="rhVline"></div><div class="tip" id="rhTip"></div></div><div class="stats" id="rhStats"></div></div>
+      </div>
+    </section>
+    <section class="card" data-card="hours">
+      <div class="hd"><div><h2>시간대별 출입</h2><p id="hourSum"></p></div><div class="legend" id="hourLegend"></div></div>
+      <div class="chart sm" id="hours"></div>
+      <div class="sub small" id="hourNote"></div>
+    </section>
+  </div>
+
+  <!-- 오른쪽: 정보와 조작 -->
+  <div class="pane pane-right" id="paneR" aria-label="정보·조작 영역" tabindex="0">
+    <div class="title" data-card="title">
+      <div><h1>전체보기</h1><div class="sub" id="siteSub">—</div></div>
+      <div class="sub num" id="clock2">—</div>
+    </div>
+    <section class="card ctrl glass" data-card="ctrl" aria-label="조작">
+      <div class="crow"><label for="sensorSel" class="lb">센서</label><select id="sensorSel" aria-label="센서"></select></div>
+      <div class="tabs" id="metricTabs" role="group" aria-label="측정값"></div>
+      <div class="tabs" id="rangeTabs" role="group" aria-label="기간"></div>
+    </section>
+    <div class="rscroll" id="paneRS" tabindex="0" aria-label="정보 영역">
+    <div class="grid kpis" id="kpis" data-card="kpis"></div>
+    <section class="card" data-card="meters">
+      <div class="hd"><div><h2 id="meterTitle">주요 센서 상태</h2><p id="meterSub"></p></div></div>
+      <div id="meters" class="meters"></div>
+    </section>
+    <section class="card" data-card="sensors">
+      <div class="hd"><div><h2>센서 목록</h2><p>항목별로 센서를 나눠 보여줍니다. 누르면 추이 그래프가 열립니다</p></div></div>
+      <div class="tabs" id="devTabs" role="group" aria-label="항목별 센서 목록" style="margin-bottom:8px"><button type="button" data-dl="th">온/습도</button><button type="button" data-dl="co2">CO2</button></div>
+      <div id="devs" class="devs"></div>
+    </section>
+    <section class="card" data-card="cam">
+      <div class="hd"><div><h2>카메라</h2><p id="camSub"></p></div><button type="button" class="btn" id="camOut" hidden>로그아웃</button></div>
+      <div class="chips" id="camChips" role="group" aria-label="카메라 선택"></div>
+      <div id="camView"></div>
+    </section>
+    <section class="card" data-card="entry">
+      <div class="hd"><div><h2>오늘 출입</h2><p id="accNote"></p></div></div>
+      <div class="mini" id="camStats"></div>
+      <div class="tw"><table><thead><tr><th>시각</th><th>카메라</th><th>ID</th><th>방향</th></tr></thead><tbody id="log"></tbody></table></div>
+    </section>
+    <div class="foot sub small" id="foot"></div>
+    </div>
+  </div>
+</div>
+
+<script src="../js/config.js?v=20261211a"></script>
+<script src="../js/util.js"></script>
+<script src="../js/sources/mock.js?v=20261211a"></script>
+<script src="../js/sources/rest.js"></script>
+<script src="../js/store.js"></script>
+<script src="../js/export.js?v=20261211b"></script>
+<script src="fold.js?v=20261217d"></script>
+<script src="mapzoom.js?v=20261214a"></script>
+</body>
+</html>

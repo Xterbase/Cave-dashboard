@@ -1,0 +1,50 @@
+# ─────────────────────────────────────────────
+# Cave-dashboard .gitignore 초안 (Public 공개 예정 기준)
+# 원칙: 백업·비밀·내부 문서·보고 자료는 로컬 원본에 그대로 두고, 업로드에서만 제외합니다.
+# ─────────────────────────────────────────────
+
+# 비밀 설정 파일 (새로 만든 자리표시자용 backend/.env.example 만 포함)
+.env
+.env.*
+*.env
+!.env.example
+!backend/.env.example
+
+# CCTV 설정·비밀 파일 (카메라 주소·계정, 로그인 해시, 읽기 비밀번호)
+cctv/mediamtx.yml
+**/viewer.json
+**/reader.secret
+**/thumbs/
+cctv.log
+*.log
+
+# 파이썬 가상환경·캐시
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+
+# 백업 (로컬 유지, 업로드 제외)
+*.bak*
+backup/
+
+# 내부 공유·인수인계 문서
+share/
+
+# 서버 정보가 들어 있을 수 있는 문서 (열람하지 않음)
+서버배포_기록.md
+
+# 보고 자료 (서버 주소·계정 경로가 들어 있음)
+reports/
+*.pptx
+*.pdf
+
+# 개인 로컬 경로가 들어 있는 실행 안내 (README 로 대체)
+backend/실행명령어.txt
+mobile/폴드시연_실행방법.txt
+
+# OS·편집기
+.DS_Store
+**/.DS_Store
+.vscode/
+.idea/

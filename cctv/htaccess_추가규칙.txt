@@ -1,0 +1,6 @@
+서버 public_html/cave/.htaccess 에 한 줄 추가 (기존 api 규칙 옆). 이 파일은 안내용이며 서버에 올리지 않습니다.
+
+    RewriteRule ^cctv/(.*)$ cctv.php?__p=$1 [QSA,L]
+
+함께 올릴 파일: cctv.php (public_html/cave/ 바로 아래). 
+주의: 로컬 cave/cctv/ 폴더(mediamtx.yml 등)는 공개 폴더에 올리면 안 됩니다. 공개 폴더에 cctv 라는 실제 폴더가 생기면 위 규칙이 가려질 수 있습니다.
