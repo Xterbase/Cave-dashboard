@@ -2,6 +2,25 @@
 
 동굴 환경 센서와 현장 CCTV를 PC 웹과 모바일(갤럭시 Z 폴드형)에서 함께 보는 모니터링 대시보드입니다.
 
+## 화면
+
+아래 화면은 백엔드 없이 **예시 데이터(Mock 모드)** 로 캡처했습니다.
+
+**데스크톱 대시보드**
+
+![데스크톱 대시보드](docs/images/dashboard-desktop.png)
+
+<table>
+  <tr>
+    <th>모바일 (접은 화면, 412px)</th>
+    <th>폴드 펼침 화면</th>
+  </tr>
+  <tr>
+    <td><img src="docs/images/dashboard-mobile.png" alt="모바일 대시보드" width="300"></td>
+    <td><img src="docs/images/dashboard-fold.png" alt="폴드 펼침 대시보드" width="520"></td>
+  </tr>
+</table>
+
 ---
 
 ## 1. 프로젝트 개요
