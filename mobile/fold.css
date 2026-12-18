@@ -1,0 +1,627 @@
+/* 갤럭시 Z 폴드 시연판 스타일. 색 변수는 데스크톱 대시보드(index.html)와 같은 이름·값을 씁니다.
+ * 근거(Apple HIG Materials): 유리(Liquid Glass)는 조작·내비게이션 층(상단 바, 조작 카드, 선택 알약)에만 쓰고
+ * 카드·표·지도·차트(콘텐츠 층)는 불투명으로 둡니다.
+ * 레이아웃
+ *  - 접은 커버 화면(가로 600px 미만): 데스크톱 '전체보기'와 같은 순서의 한 줄 세로 배치, 페이지 전체가 스크롤.
+ *  - 펼친 안쪽 화면(가로 600px 이상, 또는 540px 이상이면서 가로:세로 2:3 이상): 왼쪽(그래프·볼거리)·오른쪽(정보·조작) 두 단, 정확히 50:50
+ *    (세로로 펼친 폴드는 접힌 선이 화면 가운데라서 선과 단 경계가 일치). 페이지는 고정이고 두 단이 따로 스크롤.
+ *    커버 화면(344~412px, 가로:세로 약 0.4)은 위 조건에 걸리지 않아 한 줄 배치.
+ *  - 반쯤 접은 자세(플렉스): horizontal/vertical-viewport-segments 가 2 일 때만 접힌 선 기준으로 나눔(점진적 개선). */
+:root{
+  --bg:#f2f2f7;--card:#ffffff;--fg:#0f172a;--muted:#566377;--line:#e2e8f0;
+  --primary:#0d7f8c;--primary-soft:#e6f8f5;
+  --ok:#16a34a;--ok-bg:#dcfce7;--warn:#d97706;--warn-bg:#fef3c7;--alert:#dc2626;--alert-bg:#fee2e2;--off:#94a3b8;--off-bg:#f1f5f9;
+  --radius-control:8px;--radius-panel:14px;--radius:22px;--radius-pill:40px;
+  --fill:rgba(118,118,128,.12);--seg-sel:#ffffff;
+  --glass-ctrl:rgba(255,255,255,.74);--glass-blur:blur(20px) saturate(180%);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,.75),inset 0 0 0 .5px rgba(255,255,255,.5);
+  --glass-hair:0 0 0 .5px rgba(0,0,0,.08);--glass-float:0 6px 20px rgba(0,0,0,.08),0 1px 3px rgba(0,0,0,.06);
+  --hdr:52px;
+  /* 글자용 상태색: 연한 배경 위 12px 글자가 4.5:1 이상이 되도록 라이트에서만 더 진하게(점·막대는 기존 --ok 등 그대로) */
+  --ok-fg:#166534;--warn-fg:#92400e;--alert-fg:#b91c1c;--off-fg:#475569;--primary-text:#0b6b76;
+  --font:-apple-system,BlinkMacSystemFont,'SF Pro Text',Inter,'Apple SD Gothic Neo','Malgun Gothic','Noto Sans KR',system-ui,sans-serif;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0b1120;--card:#111a2e;--fg:#e2e8f0;--muted:#94a3b8;--line:#1e293b;--primary:#3ecfc6;--primary-soft:#123a3c;
+  --ok:#4ade80;--ok-bg:#14301f;--warn:#fbbf24;--warn-bg:#3a2a08;--alert:#f87171;--alert-bg:#3b1414;--off:#64748b;--off-bg:#1e293b;
+  --fill:rgba(118,118,128,.24);--seg-sel:#2a3a57;--glass-ctrl:rgba(17,26,46,.74);
+  --ok-fg:var(--ok);--warn-fg:var(--warn);--alert-fg:var(--alert);--off-fg:#94a3b8;--primary-text:var(--primary);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.08);--glass-hair:0 0 0 .5px rgba(0,0,0,.5);
+  --glass-float:0 6px 20px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.3)}}
+:root[data-theme="dark"]{
+  --bg:#0b1120;--card:#111a2e;--fg:#e2e8f0;--muted:#94a3b8;--line:#1e293b;--primary:#3ecfc6;--primary-soft:#123a3c;
+  --ok:#4ade80;--ok-bg:#14301f;--warn:#fbbf24;--warn-bg:#3a2a08;--alert:#f87171;--alert-bg:#3b1414;--off:#64748b;--off-bg:#1e293b;
+  --fill:rgba(118,118,128,.24);--seg-sel:#2a3a57;--glass-ctrl:rgba(17,26,46,.74);
+  --ok-fg:var(--ok);--warn-fg:var(--warn);--alert-fg:var(--alert);--off-fg:#94a3b8;--primary-text:var(--primary);
+  --glass-rim:inset 0 1px 0 rgba(255,255,255,.12),inset 0 0 0 .5px rgba(255,255,255,.08);--glass-hair:0 0 0 .5px rgba(0,0,0,.5);
+  --glass-float:0 6px 20px rgba(0,0,0,.35),0 1px 3px rgba(0,0,0,.3)}
+:root[data-theme="light"]{color-scheme:light}
+:root[data-theme="dark"]{color-scheme:dark}
+/* 시스템 다크 + data-theme 없음일 때도 이기도록 :not([data-theme="light"]) 포함(앞의 다크 블록과 같은 명시도, 뒤에 있어 우선) */
+@media (prefers-reduced-transparency:reduce){:root,:root[data-theme],:root:not([data-theme="light"]){--glass-ctrl:var(--card);--glass-blur:none}}
+@media (prefers-contrast:more){:root,:root[data-theme],:root:not([data-theme="light"]){--glass-ctrl:var(--card);--glass-blur:none;--glass-hair:0 0 0 1px var(--muted)}}
+
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--fg);font-family:var(--font);font-size:14px;line-height:1.5;-webkit-text-size-adjust:100%}
+button,select{font:inherit;color:inherit}
+h1{margin:0;font-size:28px;letter-spacing:-.02em;line-height:1.2}
+h2{margin:0;font-size:18px;font-weight:600;line-height:1.3}
+.sub{color:var(--muted)}.small{font-size:12px}
+.num{font-variant-numeric:tabular-nums}
+
+/* ── 상단 바(조작·내비게이션 층 → 유리) ── */
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:space-between;gap:8px;min-height:var(--hdr);
+  padding:6px max(12px,env(safe-area-inset-left)) 6px max(12px,env(safe-area-inset-right));
+  background:var(--glass-ctrl);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-rim),0 .5px 0 var(--line)}
+.brand{display:flex;align-items:center;gap:8px;font-weight:700;font-size:15px;white-space:nowrap;min-width:0}
+.brand svg{color:var(--primary);flex:0 0 auto}
+.brand .bt{overflow:hidden;text-overflow:ellipsis}
+.tright{display:flex;align-items:center;gap:8px;white-space:nowrap}
+.hclock{display:none;font-size:12px}
+#srcBadge[hidden]{display:none}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:2px 10px;border-radius:var(--radius-pill);font-size:12px;font-weight:600;background:var(--off-bg);color:var(--muted);white-space:nowrap}
+.pill.ok{background:var(--ok-bg);color:var(--ok-fg)}.pill.warn{background:var(--warn-bg);color:var(--warn-fg)}.pill.alert{background:var(--alert-bg);color:var(--alert-fg)}.pill.off{background:var(--off-bg);color:var(--off-fg)}
+.dot{width:7px;height:7px;border-radius:50%;background:currentColor;display:inline-block}
+.stc{display:inline-flex;gap:6px;align-items:center}
+.stc .st{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;padding:2px 7px;border-radius:var(--radius-pill);background:var(--off-bg)}
+.stc .st.warn:not(.zero){color:var(--warn-fg);background:var(--warn-bg)}
+.stc .st.alert:not(.zero){color:var(--alert-fg);background:var(--alert-bg)}
+.stc .st.off:not(.zero){color:var(--muted)}
+.stc .st.zero{color:var(--muted)}
+.btn{height:40px;min-width:40px;padding:0 12px;border-radius:var(--radius-control);border:1px solid var(--line);background:var(--card);cursor:pointer;font-weight:500}
+.btn.icon{width:40px;padding:0;border:0;background:transparent;border-radius:50%;font-size:18px}
+.btn.icon:active{background:var(--fill)}
+
+/* ── 레이아웃: 접은 화면(기본) = 한 줄 세로, 페이지 스크롤 ── */
+.layout{display:flex;flex-direction:column;gap:12px;padding:12px max(12px,env(safe-area-inset-left)) calc(28px + env(safe-area-inset-bottom)) max(12px,env(safe-area-inset-right))}
+.pane{display:contents}
+/* 데스크톱 '전체보기' 순서: 제목 → KPI 3장 → 동굴 지도 → 추이 차트 → 주요 센서 상태. 그 뒤에 카메라·출입 */
+[data-card="title"]{order:5}[data-card="kpis"]{order:10}[data-card="map"]{order:20}[data-card="ctrl"]{order:30}[data-card="chart"]{order:35}
+[data-card="meters"]{order:40}[data-card="sensors"]{order:45}[data-card="cam"]{order:50}[data-card="entry"]{order:55}[data-card="hours"]{order:60}.foot{order:70}
+.title{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;padding:4px 2px 0}
+.foot{padding:4px 2px 0}
+
+.card{background:var(--card);border-radius:var(--radius);padding:16px}
+.card .hd{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+.card .hd p{margin:2px 0 0;color:var(--muted);font-size:12px}
+.grid{display:grid;gap:8px}
+.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+.kpi{padding:12px}
+.kpi .l{color:var(--fg);font-size:12px;font-weight:600;line-height:1.3;min-height:2.6em}
+.kpi .v{font-size:24px;font-weight:700;letter-spacing:-.02em;margin:2px 0}
+.kpi .v small{font-size:12px;font-weight:500;color:var(--muted);margin-left:2px}
+.kpi .s{color:var(--muted);font-size:11px;line-height:1.3}
+
+/* 조작 카드: 유리(조작 층) */
+.ctrl{display:flex;flex-direction:column;gap:10px;padding:12px;background:var(--glass-ctrl);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);
+  box-shadow:var(--glass-rim),var(--glass-hair),var(--glass-float)}
+.crow{display:flex;align-items:center;gap:8px}
+.lb{font-weight:600;font-size:13px;flex:0 0 auto}
+select{flex:1;height:40px;border:0;border-radius:var(--radius-control);background:var(--fill);padding:0 10px;appearance:auto}
+.tabs{display:flex;background:var(--fill);border-radius:var(--radius-control);padding:3px;gap:2px;overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:1 0 auto;border:0;background:transparent;min-height:36px;padding:0 10px;border-radius:calc(var(--radius-control) - 2px);color:var(--muted);cursor:pointer;font-weight:500;font-size:13px;white-space:nowrap;transition:background-color .2s ease,color .2s ease}
+.tabs button.on{background:var(--seg-sel);color:var(--primary);font-weight:600;box-shadow:var(--glass-rim),0 1px 3px rgba(0,0,0,.12)}
+.tabs button.na{opacity:.6}
+
+/* 지도 */
+.legend{display:flex;gap:6px;flex-wrap:wrap;font-size:11px;color:var(--muted)}
+.mapbox{display:flex;justify-content:center}
+.mapin{position:relative;width:min(100%,577px);aspect-ratio:1110/800}
+.mapin>img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;border-radius:var(--radius-panel)}
+:root[data-theme="dark"] .mapin>img{filter:brightness(0) invert(1)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mapin>img{filter:brightness(0) invert(1)}}
+.mk{position:absolute;transform:translate(-50%,-50%);min-width:24px;height:24px;padding:0 4px;border-radius:12px;border:2px solid var(--off);background:var(--card);font-size:10px;font-weight:700;cursor:pointer;color:var(--fg);line-height:1}
+.mk.ok{border-color:var(--ok)}.mk.warn{border-color:var(--warn)}.mk.alert{border-color:var(--alert)}.mk.off{border-style:dashed}
+.mk.sel{background:var(--primary);color:#fff;border-color:var(--primary)}
+:root[data-theme="dark"] .mk.sel{color:#0b1120}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .mk.sel{color:#0b1120}}
+.mk.mkc{border-radius:5px;height:18px;min-width:0;padding:0 4px;font-size:9px;letter-spacing:-.2px;cursor:pointer}
+/* 손가락으로 누르기 쉽도록 마커의 눌림 영역을 시각 크기보다 넓힘 */
+.mk:not(.mkc)::after{content:'';position:absolute;inset:-9px}
+
+/* 차트 */
+.chart{position:relative;min-height:200px}
+.chart svg{display:block;touch-action:pan-y}
+.chart.sm{min-height:180px}
+.tip{position:absolute;pointer-events:none;background:var(--fg);color:var(--bg);padding:4px 8px;border-radius:var(--radius-control);font-size:12px;white-space:nowrap;display:none;transform:translate(-50%,-120%);z-index:2}
+.vline{position:absolute;top:8px;bottom:24px;width:1px;background:var(--muted);opacity:.5;pointer-events:none;display:none}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}
+.stats div span{display:block;color:var(--muted);font-size:11px}
+.stats div b{font-size:15px}
+.empty{color:var(--muted);padding:28px 8px;text-align:center;font-size:13px}
+
+/* 센서 값 */
+.meters{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:16px}
+.meter .row{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px;font-weight:500}
+.meter .row b{font-size:18px}
+.bar{height:8px;border-radius:4px;background:var(--off-bg);position:relative;overflow:hidden}
+.bar i{position:absolute;left:0;top:0;bottom:0;border-radius:4px;background:var(--primary)}
+.bar i.warn{background:var(--warn)}.bar i.alert{background:var(--alert)}
+.bar.nodata{background:repeating-linear-gradient(90deg,var(--line) 0 6px,transparent 6px 12px)}
+.scale{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;margin-top:3px}
+.meter .row b.nd{font-size:13px;font-weight:600;color:var(--muted)}
+
+/* 센서 목록 */
+.devs{display:flex;flex-direction:column;gap:6px}
+.dev{display:grid;grid-template-columns:44px minmax(0,1fr) auto;align-items:center;gap:8px;text-align:left;width:100%;min-height:48px;padding:6px 10px;border:1px solid var(--line);border-radius:var(--radius-panel);background:transparent;cursor:pointer}
+.dev.sel{border-color:var(--primary);background:var(--primary-soft)}
+.dev b{font-size:14px}.dev .vals{font-size:12px;color:var(--muted)}.dev .vals span{white-space:nowrap}
+
+/* 카메라 */
+.chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:8px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:0 0 auto;min-height:40px;padding:0 12px;border:1px solid var(--line);border-radius:var(--radius-pill);background:transparent;cursor:pointer;font-weight:600;font-size:13px;display:inline-flex;align-items:center;gap:6px}
+.chip.sel{border-color:var(--primary);background:var(--primary-soft);color:var(--primary-text)}
+.chip.offc{border-style:dashed}
+.cam{position:relative;aspect-ratio:16/9;background:#000;border-radius:var(--radius-panel);overflow:hidden}
+.cam img{width:100%;height:100%;object-fit:cover;display:block}
+.cam .live{position:absolute;top:8px;right:8px;background:rgba(15,23,42,.8);color:#fff;font-size:11px;font-weight:600;padding:2px 8px;border-radius:var(--radius-pill);display:flex;gap:6px;align-items:center}
+.cam .live i{width:7px;height:7px;border-radius:50%;background:#ef4444;display:inline-block}
+.cam.wait,.cam.off{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:6px;text-align:center;padding:12px;background:var(--off-bg);color:var(--muted);border:1px dashed var(--line)}
+.cam.wait b,.cam.off b{font-weight:600}
+
+/* 출입 */
+.mini{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-bottom:10px}
+.mini div{border:1px solid var(--line);border-radius:var(--radius-panel);padding:6px 10px}
+.mini span{display:block;color:var(--muted);font-size:11px}.mini b{font-size:17px}
+.tw{overflow-x:auto}
+table{width:100%;border-collapse:collapse}
+th{color:var(--muted);font-weight:500;text-align:left;font-size:11px;padding:6px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:8px;border-bottom:1px solid var(--line);white-space:nowrap;font-size:13px}
+td.empty{white-space:normal}
+
+/* 아주 좁은 커버 화면(344px 안팎) */
+@media (max-width:440px){.brand .bt .long{display:none}}
+@media (max-width:380px){
+  h1{font-size:24px}
+  .layout{padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+  .card{padding:14px}
+  .kpi .v{font-size:21px}
+  .stats b{font-size:14px}
+  .brand .bt{font-size:14px}
+  .stc .st{padding:2px 5px}
+  /* 예시 데이터 배지처럼 긴 배지가 와도 브랜드 글자가 '모니…' 로 잘리지 않게 간격을 줄임 */
+  .tright{gap:5px}.stc{gap:4px}#srcBadge,#onlineBadge{padding:2px 8px}#onlineBadge .long{display:none}
+  .top{gap:6px;padding-left:max(10px,env(safe-area-inset-left));padding-right:max(10px,env(safe-area-inset-right))}
+}
+
+/* ── 펼친 안쪽 화면: 두 단, 페이지 고정, 단마다 독립 스크롤 ──
+ * 문턱: 폭 600px 이상(가로로 돌린 폴드), 또는 폭 540px 이상 + 가로:세로 2:3 이상(세로로 펼친 폴드 1~Fold8 Ultra: 폭 590~950, 비 0.7~1.0).
+ * 예전에는 폭 600px 만 봐서 폭 590px 인 Fold 2 같은 기종은 세로로 펼쳐도 한 줄이었습니다.
+ * 삼성 분할 화면처럼 한 단을 스크롤해도 다른 단은 그대로 있습니다. */
+@media (min-width:600px),(min-width:540px) and (min-aspect-ratio:2/3){
+  html,body{height:100%;overflow:hidden}
+  body{display:flex;flex-direction:column;height:100vh;height:100dvh}
+  .top{position:relative;flex:0 0 var(--hdr);min-height:var(--hdr)}
+  .hclock{display:inline}
+  .layout{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-rows:minmax(0,1fr);gap:0;padding:0}
+  .pane{display:block;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
+    padding:12px 12px calc(24px + env(safe-area-inset-bottom));scrollbar-width:thin}
+  .pane>*{margin-bottom:12px}
+  .pane:focus{outline:none}
+  .pane:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+  .pane-right{border-left:1px solid var(--line)}   /* 두 단 사이 얇은 구분선 */
+  .title{display:none}
+  .ctrl{position:sticky;top:0;z-index:5}            /* 오른쪽 단 위쪽에 조작 카드 고정(유리) */
+  .pane>.foot{margin-bottom:0}
+  .meters{grid-template-columns:1fr;gap:14px}
+  .kpis{grid-template-columns:repeat(3,minmax(0,1fr))}
+  .stats{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+/* 높이가 낮은 가로 화면(예: 커버 화면을 눕힘 882×344): 고정된 조작 카드가 단 높이의 절반 이상을 가려 내용을 볼 수 없으므로 같이 스크롤 */
+@media (min-width:600px) and (max-height:520px),(min-width:540px) and (min-aspect-ratio:2/3) and (max-height:520px){.ctrl{position:static}}
+/* 터치 화면: 눌림 영역 44px 이상(WCAG 2.2 AAA 2.5.5, Android 48dp 권장에 가깝게) */
+@media (pointer:coarse){
+  :root{--hdr:56px}
+  .btn{min-height:44px}.btn.icon{width:44px;height:44px}
+  select{height:44px}
+  .tabs button{min-height:44px}
+  .chip{min-height:44px}
+  .mk:not(.mkc)::after{inset:-10px}
+}
+/* 폭이 넉넉한 안쪽 화면(예: 가로 방향) */
+@media (min-width:860px){
+  .pane{padding:16px 16px 28px}
+  .meters{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+
+/* ── 플렉스 모드(선택). 접힌 선이 가운데를 가를 때만 적용 ──
+ * Viewport Segments: Chrome 138+, 삼성 인터넷. 지원하지 않으면 위 두 단 레이아웃 그대로. */
+@media (min-width:600px) and (horizontal-viewport-segments:2),(min-width:540px) and (min-aspect-ratio:2/3) and (horizontal-viewport-segments:2){
+  /* 책처럼 반쯤 접음: 왼쪽 조각 = 그래프, 접힌 선 간격, 오른쪽 조각 = 정보·조작 */
+  .layout{grid-template-columns:env(viewport-segment-width 0 0,1fr) calc(env(viewport-segment-left 1 0,0px) - env(viewport-segment-right 0 0,0px)) env(viewport-segment-width 1 0,1fr)}
+  .pane-left{grid-column:1}
+  .pane-right{grid-column:3;border-left:0}
+}
+@media (min-width:600px) and (vertical-viewport-segments:2),(min-width:540px) and (min-aspect-ratio:2/3) and (vertical-viewport-segments:2){
+  /* 노트북처럼 위아래로 접음: 위 조각 = 그래프, 아래 조각 = 정보·조작 */
+  .layout{grid-template-columns:minmax(0,1fr);
+    grid-template-rows:calc(env(viewport-segment-height 0 0,50vh) - var(--hdr)) calc(env(viewport-segment-top 0 1,0px) - env(viewport-segment-bottom 0 0,0px)) env(viewport-segment-height 0 1,50vh)}
+  .pane-left{grid-row:1}
+  .pane-right{grid-row:3;border-left:0;border-top:1px solid var(--line)}
+  .ctrl{position:static}   /* 아래 조각이 낮아서 조작 카드를 고정하지 않고 같이 스크롤 */
+}
+@media (device-posture:folded){.hclock{display:none}}
+.posture{display:none}
+@media (horizontal-viewport-segments:2),(vertical-viewport-segments:2),(device-posture:folded){.posture{display:inline-flex}}
+
+@media (prefers-reduced-motion:reduce){.tabs button{transition:none}}
+
+/* ── 좌우 분할(펼친 안쪽 화면)에서 지도 카드의 상태 표시 4개(정상/주의/경고/수신 없음)를 2행 2열로 ──
+ * 좁은 왼쪽 단(예: 590px 세로 펼침)에서 3개 + 1개로 어색하게 줄바꿈되던 것을 고침.
+ * 아래 조건은 위의 분할 조건과 같음. 접은 커버 화면(한 줄 배치)은 원래대로. */
+@media (min-width:600px),(min-width:540px) and (min-aspect-ratio:2/3){
+  #legend{display:grid;grid-template-columns:repeat(2,max-content)}
+}
+/* ===== 20261210a: 기간 설정 시트 · 내보내기 버튼 줄 (fold.js openPeriod, ../js/export.js) ===== */
+.xrow{justify-content:flex-end}
+.xrow .xp-btn{min-height:36px}
+.psheet-mask{position:fixed;inset:0;z-index:70;background:rgba(15,23,42,.45);display:flex;align-items:flex-end;justify-content:center;padding:8px}
+.psheet{width:100%;max-width:520px;max-height:calc(100vh - 16px);overflow:auto;background:var(--card);color:var(--fg);border-radius:22px;padding:16px 16px calc(16px + env(safe-area-inset-bottom));box-shadow:0 18px 48px rgba(0,0,0,.25)}
+.pshd{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.pshd h3{margin:0;font-size:17px;font-weight:600}
+.pshint{margin:6px 0 12px;font-size:12px;line-height:1.5;color:var(--muted)}
+.psq{margin-bottom:12px}
+.psf{display:flex;align-items:center;gap:10px;margin-top:10px;font-size:14px;font-weight:600}
+.psf span{flex:0 0 36px}
+.psf input{flex:1;min-width:0;height:44px;border:0;border-radius:var(--radius-control);background:var(--fill);color:var(--fg);font:inherit;font-weight:400;padding:0 10px;color-scheme:light dark}
+.psf input:focus-visible,.psheet .btn:focus-visible,.psq button:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.psmsg{min-height:20px;margin-top:12px;font-size:12px;color:var(--muted)}
+.psmsg.bad{color:var(--alert);font-weight:600}
+.psft{display:flex;gap:8px;margin-top:12px}
+.psft .btn{flex:1;min-height:44px}
+.psheet .btn.pri{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600}
+.psheet .btn.pri[disabled]{opacity:.45}
+:root[data-theme="dark"] .psheet .btn.pri{color:#0b1120}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .psheet .btn.pri{color:#0b1120}}
+@media (min-width:600px),(min-width:540px) and (min-aspect-ratio:2/3){.psheet-mask{align-items:center}}
+/* ===== 20261211a: 지도 개정(웹 index.html 과 같은 규칙) · 라돈 카드 · 센서 누르면 바로 추이 ===== */
+/* 센서 색 = 종류(대기 빨강·수질 파랑), 상태 = 오른쪽 위 작은 점(정상 초록·주의 주황·경고 빨강·수신 없음 회색) */
+:root{--k-air:#dc2626;--k-water:#2563eb;--k-ink:#fff}
+/* 다크: 웹과 같은 #ef4444/#3b82f6. 흰 글자는 대비 3.7:1 이라 어두운 글자(5.0:1 이상)로 바꿈 */
+:root[data-theme="dark"]{--k-air:#ef4444;--k-water:#3b82f6;--k-ink:#0b1120}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--k-air:#ef4444;--k-water:#3b82f6;--k-ink:#0b1120}}
+#markers .mk.ks{--k:var(--k-air);background:var(--k);border-color:var(--k);color:var(--k-ink);overflow:visible}
+#markers .mk.ks.water{--k:var(--k-water)}
+/* ::after 는 손가락 눌림 영역(위쪽 규칙)이라 상태 점은 ::before 로 그림 */
+#markers .mk.ks::before{content:"";position:absolute;top:-4px;right:-4px;width:9px;height:9px;border-radius:50%;background:var(--ok);box-shadow:0 0 0 2px var(--card);pointer-events:none}
+#markers .mk.ks.warn::before{background:var(--warn)}#markers .mk.ks.alert::before{background:var(--alert)}#markers .mk.ks.off::before{background:var(--off)}
+/* 수신 없음: 웹은 반투명(opacity .6)이지만 글자 대비가 4.5:1 아래로 떨어져, 흰 바탕 + 종류색 점선 테두리·글자로 표시 */
+#markers .mk.ks.off{background:var(--card);color:var(--k);border-style:dashed}
+#markers .mk.ks.sel{box-shadow:0 0 0 3px var(--card),0 0 0 5px var(--primary)}
+:root[data-theme="dark"] #markers .mk.ks.sel:not(.off){color:var(--k-ink)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) #markers .mk.ks.sel:not(.off){color:var(--k-ink)}}
+/* 2026-12-14: CCTV 라벨을 누르면 카메라 카드(영상)로 이동. 라벨은 작아서 눌림 영역만 조금 넓힘(위치·오프셋은 그대로) */
+#markers .mk.mkfix{cursor:pointer}
+#markers .mk.mkfix::after{content:'';position:absolute;inset:-7px}
+#markers .mk.mkfix:focus-visible{outline:2px solid var(--primary);outline-offset:1px}
+/* 지도 범례(대기·수질·CCTV) */
+.mkinds .kd{display:inline-block;width:9px;height:9px;border-radius:50%;margin:0 4px 0 0;vertical-align:-1px;background:var(--k-air)}
+.mkinds .kd.water{background:var(--k-water);margin-left:6px}.mkinds .kd.cam{border-radius:2px;background:var(--card);border:1.5px solid var(--muted);margin-left:6px}
+/* 라돈 카드: 접은 화면에서는 추이 그래프 바로 뒤, 펼친 화면에서는 왼쪽(그래프) 단 */
+[data-card="radon"]{order:37}
+.rkpis{grid-template-columns:repeat(2,minmax(0,1fr));margin-bottom:10px}
+.kpi.rk{border:1px solid var(--line);border-radius:var(--radius-panel)}
+.kpi.rk .l{min-height:0}
+.rxkpi{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+.rxside{text-align:right;flex:0 0 auto}
+.rxside .l{font-size:11px;font-weight:500;color:var(--muted)}
+[data-card="radon"] .xrow{margin:8px 0}
+.rkpis .rxkpi{grid-column:1/-1}   /* 수신 상태 카드는 한 줄 전체 */
+.kpi.rk .v{font-size:22px}
+/* 라돈 카드 그래프 3개: 그래프마다 작은 제목과 위 구분선 */
+.rblk{margin-top:14px;padding-top:12px;border-top:1px solid var(--line)}
+.rblk .rh{margin:0 0 6px;font-size:15px;font-weight:600}
+/* 센서를 누르면 추이 카드로 이동: 고정 머리글에 가리지 않게, 프로그램 포커스 테두리는 숨김 */
+[data-card="chart"]{scroll-margin-top:calc(var(--hdr) + 8px)}
+[data-card="cam"]{scroll-margin-top:calc(var(--hdr) + 8px)}
+/* 크게 보기 버튼(영상 오른쪽 아래)과 큰 영상 팝업 */
+.cmax{position:absolute;right:8px;bottom:8px;z-index:3;width:36px;height:36px;padding:0;border:0;border-radius:9px;background:rgba(17,17,17,.9);display:flex;align-items:center;justify-content:center;cursor:pointer}
+.cmax::after{content:'';position:absolute;inset:-4px}
+.cmax svg{width:18px;height:18px;display:block}
+.cmax:focus-visible{outline:2px solid #fff;outline-offset:2px}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.bigmask{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.8);display:flex;align-items:center;justify-content:center;padding:12px;overscroll-behavior:contain}
+.bigbox{width:min(100%,1100px);display:flex;flex-direction:column;gap:6px;color:#fff}
+.bighd{display:flex;align-items:center;justify-content:space-between;font-size:15px}
+.bighd .btn.icon{color:#fff}
+.bigbox .cam{width:100%;max-height:calc(100dvh - 110px);margin:0 auto}
+.bigbox .cam video{object-fit:contain}
+/* 2026-12-14: 카메라 칩 썸네일(서버가 60초 캐시한 정지 화면) · 영상 안내 덮개 */
+.chip.cc{flex-direction:column;align-items:stretch;gap:4px;width:116px;padding:5px;min-height:0;border-radius:12px;font-size:12px}
+.chip.cc .cn{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:left}
+.cthw{position:relative;display:block;width:100%;aspect-ratio:16/9;border-radius:8px;background:var(--off-bg);overflow:hidden}
+.cthw img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+.cthn{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;font-size:10px;font-weight:500;color:var(--muted)}
+.camnote{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;text-align:center;padding:10px;background:rgba(15,23,42,.88);color:#fff;font-size:12px;line-height:1.5}
+[data-card="chart"]:focus{outline:none}
+/* 접은 화면처럼 지도가 작을 때 CCTV 라벨이 센서 마커를 가리지 않게: 센서를 항상 위에 */
+#markers .mk.mkc{z-index:1}
+#markers .mk.ks{z-index:2}
+#markers .mk.ks.sel{z-index:3}
+/* 항목이 6개(S6: 온도·습도 두 쌍)면 한 줄에 다 들어가지 않아 옆으로 숨던 것을 두 줄로 줄바꿈 */
+#metricTabs{flex-wrap:wrap;overflow-x:visible}
+#metricTabs button{flex:1 0 auto}
+
+/* ===== 20261211: 지도 센서를 원본 지도처럼 '점'으로만 표시(이름표 알약 제거) · 은은한 발광 =====
+ * 점 색 = 종류(대기 빨강 --k-air, 수질 파랑 --k-water, 기존 값 그대로). 센서 ID 는 title(마우스 올림)·aria-label 로 남김.
+ * 상태: 정상 = 점 색 그대로 / 주의 = 주황 고리 / 경고 = 경고색 고리 + 조금 더 밝은 발광 / 수신 없음 = 속을 비운 점선 고리 + 발광 없음.
+ * 누르는 영역은 보이지 않는 44px 상자로 유지. 발광 맥동은 prefers-reduced-motion 이면 멈춤. */
+#markers .mk.ks{--k:var(--k-air);width:44px;height:44px;min-width:44px;padding:0;border:0;border-radius:50%;background:transparent;box-shadow:none;font-size:0;color:transparent;overflow:visible;opacity:1}
+#markers .mk.ks.water{--k:var(--k-water)}
+#markers .mk.ks::before{content:"";position:absolute;left:50%;top:50%;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;background:var(--k);border:0;box-shadow:0 0 0 1.5px var(--card),0 0 5px 1px color-mix(in srgb,var(--k) 55%,transparent),0 0 11px 3px color-mix(in srgb,var(--k) 28%,transparent);pointer-events:none;top:50%;right:auto}
+#markers .mk.ks.water::before{background:var(--k)}
+#markers .mk.ks.warn::before{box-shadow:0 0 0 1.5px var(--card),0 0 0 3.5px var(--warn),0 0 6px 3px color-mix(in srgb,var(--warn) 45%,transparent)}
+#markers .mk.ks.alert::before{box-shadow:0 0 0 1.5px var(--card),0 0 0 3.5px var(--alert),0 0 9px 4px color-mix(in srgb,var(--alert) 55%,transparent)}
+#markers .mk.ks.off{border:0;border-style:solid}
+#markers .mk.ks.off::before{background:transparent;border:1.5px dashed var(--k);box-shadow:none;opacity:.75}
+#markers .mk.ks.sel::before{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--primary),0 0 9px 3px color-mix(in srgb,var(--k) 40%,transparent)}
+#markers .mk.ks.sel.off::before{box-shadow:0 0 0 2px var(--card),0 0 0 4px var(--primary)}
+#markers .mk.ks:focus-visible{outline:2px solid var(--primary);outline-offset:-4px}
+#markers .mk.ks:hover::before{filter:brightness(1.08)}
+/* CCTV 라벨: 점 옆에서 덜 튀도록 조금 흐리게(글자는 그대로 보임) */
+#markers .mk.mkc{opacity:.72;font-weight:600}
+#markers .mk.ks::after{content:none}
+
+/* 2026-12-11 피드백: S4(수질)만 28px 버튼 전체가 파랗게 칠해져 큰 이중 고리처럼 보이던 문제.
+ * 원인: 예전 알약 규칙 '#markers .mk.ks.water{background:var(--k-water)}' 가 점 규칙의 background:transparent 보다 우선순위가 높았음. 수질도 투명 바탕으로 */
+#markers .mk.ks.water{background:transparent;border-color:transparent}
+/* 선택한 점: 굵은 강조 고리 대신 가는 고리 하나(모든 점 공통) */
+#markers .mk.ks.sel{box-shadow:none}   /* 예전 알약 선택 테두리(버튼 상자 둘레)는 44px 눌림 영역까지 크게 그려져 모바일에서 큰 원이 됐음 */
+#markers .mk.ks.sel::before{box-shadow:0 0 0 1.5px var(--card),0 0 0 3px color-mix(in srgb,var(--primary) 75%,transparent),0 0 8px 2px color-mix(in srgb,var(--k) 40%,transparent)}
+#markers .mk.ks.sel.off::before{box-shadow:0 0 0 1.5px var(--card),0 0 0 3px color-mix(in srgb,var(--primary) 75%,transparent)}
+/* CCTV 라벨: 센서 점에서 떨어뜨려 표시(원래 자리에서 px 만큼 이동, dash.js/fold.js 의 CAM_OFF). 연결선은 2026-12-11 피드백으로 삭제 */
+#markers .mk.mkc{transform:translate(calc(-50% + var(--dx,0px)),calc(-50% + var(--dy,0px)))}
+/* ===== 20261211f: CCTV 로그인(카메라 카드 잠금 화면 · 하단 시트) · 영상 ===== */
+.btn[hidden]{display:none}
+.cam video{width:100%;height:100%;object-fit:cover;display:block}
+.cam .lockic{color:var(--muted)}
+.cam.off .btn.pri{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:600;min-height:44px}
+:root[data-theme="dark"] .cam.off .btn.pri{color:#0b1120}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .cam.off .btn.pri{color:#0b1120}}
+.psf.lg span{flex-basis:64px}
+.psf.lg input{font-size:16px}
+
+/* 폰·접은 화면(한 단): 페이지 스크롤이므로 고정된 상단 바 바로 아래에 조작 카드 고정. 화면을 덜 가리도록 작게 */
+.ctrl{position:sticky;top:var(--hdr);z-index:15}
+@media (max-width:599px){
+  .ctrl{padding:8px 10px;gap:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .ctrl>.crow:first-child{grid-column:1;grid-row:1}
+  .ctrl>.xrow{grid-column:2;grid-row:1;margin:0}
+  .ctrl>.tabs{grid-column:1/-1}
+  .ctrl select{height:38px}
+  #metricTabs{flex-wrap:nowrap;overflow-x:auto}
+  .ctrl .tabs button{min-height:38px}
+}
+
+/* ===== 20261211: 펼친 화면(두 단)에서 센서·항목·기간 조작 카드(.ctrl)를 오른쪽 단 위쪽에 항상 고정 =====
+ * 예전에는 낮은 화면(높이 520px 이하)·플렉스(상하 분할)에서 고정을 풀었으나, 이제 고정을 유지하고 카드만 작게(compact).
+ * top 을 단 안쪽 여백만큼 음수로 주어 카드 위로 스크롤 내용이 비치지 않게. 접은 화면(한 단)은 손대지 않음. */
+@media (min-width:600px),(min-width:540px) and (min-aspect-ratio:2/3){
+  .ctrl{position:sticky;top:-12px;z-index:5}
+}
+@media (min-width:860px) and (min-height:401px){.ctrl{top:-16px}}
+@media (min-width:600px) and (max-height:760px),(min-width:540px) and (min-aspect-ratio:2/3) and (max-height:760px){
+  .ctrl{padding:8px 10px;gap:6px;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center}
+  .ctrl>.crow:first-child{grid-column:1;grid-row:1}
+  .ctrl>.xrow{grid-column:2;grid-row:1;margin:0}   /* 내보내기 버튼을 센서 선택 옆으로 올려 카드 높이를 줄임 */
+  .ctrl>.tabs{grid-column:1/-1}
+  .ctrl select{height:38px}
+  #metricTabs{flex-wrap:nowrap;overflow-x:auto}
+  .ctrl .tabs button{min-height:38px}
+}
+/* 높이 400px 이하의 아주 낮은 가로 화면(커버 화면을 눕힘 등)만 카드가 화면을 가리므로 같이 스크롤 */
+@media (min-width:600px) and (max-height:400px){.ctrl{position:static}}
+
+/* CCTV 로그인 시트: 입력란·로그인 버튼 아래 문의처 안내 */
+.lgcontact{margin:12px 0 0;font-size:12px;line-height:1.6;color:var(--muted);text-align:center}
+.lgcontact a{color:inherit;text-decoration:underline;text-underline-offset:2px}
+/* 영상 패널(.cam.off) 안의 문의처 문구는 패널 하단 가운데 */
+.cam.off .lgcontact{position:absolute;left:0;right:0;bottom:8px;margin:0;font-size:11px;line-height:1.5}
+.cam.off:has(.lgcontact){padding-bottom:54px}
+
+/* 20261211: 펼친 화면 오른쪽 단 = 고정 조작 카드 + 아래 독립 스크롤 영역. 조작 카드를 드래그해도 콘텐츠가 움직이지 않음 */
+.rscroll{display:contents}   /* 한 단: 래퍼가 없는 것처럼 두어 기존 order(순서)를 그대로 유지 */
+@media (min-width:600px),(min-width:540px) and (min-aspect-ratio:2/3){
+  .pane-right{display:flex;flex-direction:column;overflow:hidden;padding:0}
+  .pane-right>.title{flex:0 0 auto;padding:12px 12px 0;margin-bottom:12px}
+  .pane-right>.ctrl{position:relative;top:auto;flex:0 0 auto;margin:0 12px;z-index:5;touch-action:pan-x}
+  .rscroll>*{margin-bottom:12px}
+  .rscroll>.foot{margin-bottom:0}
+  .pane-right>.ctrl{order:-1}
+  .rscroll{display:block;order:0;flex:1 1 auto;min-height:0;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;padding:12px 12px calc(24px + env(safe-area-inset-bottom));scrollbar-width:thin}
+  .rscroll:focus{outline:none}
+  .rscroll:focus-visible{outline:2px solid var(--primary);outline-offset:-2px}
+}
+@media (min-width:860px){.pane-right>.title{padding:16px 16px 0}.pane-right>.ctrl{margin:0 16px}.rscroll{padding:16px 16px 28px}}
+
+/* ===== 20261214 레퍼런스 색상·곡률 적용 (스레드2) — 이 블록이 앞의 값을 덮어씁니다. 글래스(전체보기~라돈 탭, 모바일 조작 카드) 변수는 건드리지 않음 ===== */
+:root{
+  /* 레퍼런스(Headroom) 팔레트: #EC7B55 #FFAA6E #F2D48C #220F0A #F7F7F6 */
+  --ref-coral:#EC7B55;--ref-peach:#FFAA6E;--ref-sand:#F2D48C;--ref-ink:#220F0A;--ref-paper:#F7F7F6;
+  --bg:#F7F7F6;--card:#ffffff;--fg:#220F0A;--muted:#6F6360;--line:#EAE7E6;
+  --primary:#EC7B55;--primary-text:#9B5037;--primary-soft:#FCECE7;
+  --ok:#15803D;--ok-bg:#E3F1E7;--warn:#946200;--warn-bg:#F9EBC5;--alert:#DC2626;--alert-bg:#FDE4E1;--off:#9A8F8C;--off-bg:#EFEDEC;
+  --ok-fg:#166534;--warn-fg:#6B4600;--alert-fg:#B91C1C;--off-fg:#5E5350;
+  --ios-fill:rgba(34,15,10,.07);--ios-fill-hover:rgba(34,15,10,.12);--fill:rgba(34,15,10,.07);
+  --ios-seg-sel:#ffffff;--seg-sel:#ffffff;--ios-tab-sel:#EFEDEC;
+  --card-border:transparent;--ios-dim:rgba(34,15,10,.38);--ios-pop-shadow:0 10px 50px rgba(34,15,10,.22);
+  --glass-label2:#5A4D49;--edge-tint:rgba(247,247,246,.85);--glass-strong-line:rgba(34,15,10,.55);
+  --mpop-arrow-line:color-mix(in srgb,var(--muted) 45%,var(--card));
+  --card-shadow:0 1px 2px rgba(34,15,10,.04),0 12px 32px rgba(34,15,10,.05);
+
+  /* 곡률(레퍼런스 픽셀 실측 추정): 바깥 컨테이너 ≈2.3%·카드 ≈1.8%(컨테이너 폭 대비) → 1280px 기준 약 30px / 24px */
+  --radius:24px;--radius-panel:12px;--radius-control:10px;--radius-pop:24px;--radius-sheet:30px;--radius-pill:999px;
+}
+:root[data-theme="dark"]{
+  --bg:#180A07;--card:#2B1610;--fg:#F7F7F6;--muted:#B8ABA7;--line:#472B21;
+  --primary:#FFAA6E;--primary-text:#FFAA6E;--primary-soft:#4A2A1C;
+  --ok:#4ADE80;--ok-bg:#1F3324;--warn:#F2D48C;--warn-bg:#473A1A;--alert:#F87171;--alert-bg:#4A1E1B;--off:#8C7E7A;--off-bg:#3A2019;
+  --ok-fg:#4ADE80;--warn-fg:#F2D48C;--alert-fg:#F87171;--off-fg:#B8ABA7;
+  --ios-fill:rgba(247,247,246,.10);--ios-fill-hover:rgba(247,247,246,.16);--fill:rgba(247,247,246,.10);
+  --ios-seg-sel:#4B2D23;--seg-sel:#4B2D23;--ios-tab-sel:#3A2019;
+  --card-border:var(--line);--ios-dim:rgba(0,0,0,.55);
+  --glass-ctrl:rgba(34,15,10,.72);--glass-pop:rgba(34,15,10,.86);--glass-sel:#4B2D23;
+  --glass-label2:#D9CECA;--edge-tint:rgba(24,10,7,.85);--glass-strong-line:rgba(247,247,246,.6);
+  --seg-ind-nav:linear-gradient(180deg,rgba(75,45,35,.97),rgba(63,37,29,.94));
+  --seg-ind-seg:linear-gradient(180deg,rgba(84,52,41,.97),rgba(72,44,35,.94));
+  --card-shadow:none;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#180A07;--card:#2B1610;--fg:#F7F7F6;--muted:#B8ABA7;--line:#472B21;
+  --primary:#FFAA6E;--primary-text:#FFAA6E;--primary-soft:#4A2A1C;
+  --ok:#4ADE80;--ok-bg:#1F3324;--warn:#F2D48C;--warn-bg:#473A1A;--alert:#F87171;--alert-bg:#4A1E1B;--off:#8C7E7A;--off-bg:#3A2019;
+  --ok-fg:#4ADE80;--warn-fg:#F2D48C;--alert-fg:#F87171;--off-fg:#B8ABA7;
+  --ios-fill:rgba(247,247,246,.10);--ios-fill-hover:rgba(247,247,246,.16);--fill:rgba(247,247,246,.10);
+  --ios-seg-sel:#4B2D23;--seg-sel:#4B2D23;--ios-tab-sel:#3A2019;
+  --card-border:var(--line);--ios-dim:rgba(0,0,0,.55);
+  --glass-ctrl:rgba(34,15,10,.72);--glass-pop:rgba(34,15,10,.86);--glass-sel:#4B2D23;
+  --glass-label2:#D9CECA;--edge-tint:rgba(24,10,7,.85);--glass-strong-line:rgba(247,247,246,.6);
+  --seg-ind-nav:linear-gradient(180deg,rgba(75,45,35,.97),rgba(63,37,29,.94));
+  --seg-ind-seg:linear-gradient(180deg,rgba(84,52,41,.97),rgba(72,44,35,.94));
+  --card-shadow:none;
+}}
+/* 레퍼런스 색 반영: 주황 위 흰 글자는 대비 2.8:1이라 짙은 갈색(#220F0A, 6.6:1)으로 */
+.mk.sel,.btn.pri,.psheet .btn.pri,.cam.off .btn.pri{color:#220F0A}
+:root[data-theme="dark"] .btn.pri,:root[data-theme="dark"] .mk.sel{color:#220F0A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .btn.pri,:root:not([data-theme="light"]) .mk.sel{color:#220F0A}}
+html:root .xp-chips label.on,html:root .xp-ft .pri{color:#220F0A}
+nav a.on,nav a.on:hover,.ro.on,.chip.sel{color:var(--primary-text)}
+.cam .live{background:rgba(34,15,10,.8)}
+.card{box-shadow:var(--card-shadow)}
+
+.psheet{border-radius:var(--radius-pop)}
+
+@media (prefers-reduced-transparency:reduce){:root,:root[data-theme],:root:not([data-theme="light"]){--glass-ctrl:var(--card);--glass-blur:none}}
+@media (prefers-contrast:more){:root,:root[data-theme],:root:not([data-theme="light"]){--glass-ctrl:var(--card);--glass-blur:none}}
+
+/* ===== 20261214b 토글·주요 버튼을 레퍼런스처럼 짙은 갈색(#220F0A) 바탕 + 흰 선택 칩으로 (글래스 효과는 유지, 색만 변경) ===== */
+:root{--tog-bg:#220F0A;--tog-fg:#F7F7F6;--tog-hover:rgba(247,247,246,.14);--tog-sel-bg:#ffffff;--tog-sel-fg:#220F0A;--pri-btn-bg:#220F0A;--pri-btn-fg:#F7F7F6}
+:root[data-theme="dark"]{--tog-bg:#0E0503;--tog-sel-bg:#F7F7F6;--pri-btn-bg:#FFAA6E;--pri-btn-fg:#220F0A}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--tog-bg:#0E0503;--tog-sel-bg:#F7F7F6;--pri-btn-bg:#FFAA6E;--pri-btn-fg:#220F0A}}
+html:root .tabs{background:var(--tog-bg)}
+html:root .tabs button{color:var(--tog-fg)}
+html:root .tabs button:hover:not(.on){background:var(--tog-hover)}
+html:root .tabs button.on{background:var(--tog-sel-bg);color:var(--tog-sel-fg)}
+html:root .btn.pri,html:root .psheet .btn.pri,html:root .cam.off .btn.pri,html:root .xp-ft .pri{background:var(--pri-btn-bg);color:var(--pri-btn-fg);border-color:transparent}
+html:root nav.seg-live>.seg-ind,html:root .seg-live>.seg-ind{background:var(--tog-sel-bg);outline-color:transparent}
+html:root nav.seg-live a.on,html:root nav.seg-live a.on:hover,html:root .tabs.seg-live button.on,html:root .tabs.seg-live button.on:hover{background:transparent;color:var(--tog-sel-fg)}
+/* ===== /토글 ===== */
+/* ===== 20261214c 다크 모드: iOS 설정 앱처럼 검정 배경 + 회색 카드, 포인트색은 라이트와 동일(#EC7B55) ===== */
+:root[data-theme="dark"]{--bg:#000000;--card:#1C1C1E;--fg:#F7F7F6;--muted:#9A9A9F;--line:#38383A;
+  --primary:#EC7B55;--primary-text:#EC7B55;--primary-soft:#3A241C;
+  --ok:#4ADE80;--ok-bg:#16301E;--warn:#F2D48C;--warn-bg:#3A3015;--alert:#F87171;--alert-bg:#3F1D1B;--off:#8E8E93;--off-bg:#2C2C2E;
+  --ok-fg:#4ADE80;--warn-fg:#F2D48C;--alert-fg:#F87171;--off-fg:#9A9A9F;
+  --ios-fill:rgba(120,120,128,.24);--ios-fill-hover:rgba(120,120,128,.34);--fill:rgba(120,120,128,.24);
+  --ios-seg-sel:#636366;--seg-sel:#636366;--ios-tab-sel:#2C2C2E;--card-border:transparent;--ios-dim:rgba(0,0,0,.6);
+  --glass-ctrl:rgba(28,28,30,.72);--glass-pop:rgba(28,28,30,.86);--glass-sel:#3A3A3C;--glass-label2:#D1D1D6;--edge-tint:rgba(0,0,0,.85);
+  --seg-ind-nav:linear-gradient(180deg,#F7F7F6,#F7F7F6);--seg-ind-seg:linear-gradient(180deg,#F7F7F6,#F7F7F6);
+  --tog-bg:#2C2C2E;--tog-sel-bg:#F7F7F6;--tog-sel-fg:#220F0A;--pri-btn-bg:#EC7B55;--pri-btn-fg:#220F0A;--card-shadow:none;}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#000000;--card:#1C1C1E;--fg:#F7F7F6;--muted:#9A9A9F;--line:#38383A;
+  --primary:#EC7B55;--primary-text:#EC7B55;--primary-soft:#3A241C;
+  --ok:#4ADE80;--ok-bg:#16301E;--warn:#F2D48C;--warn-bg:#3A3015;--alert:#F87171;--alert-bg:#3F1D1B;--off:#8E8E93;--off-bg:#2C2C2E;
+  --ok-fg:#4ADE80;--warn-fg:#F2D48C;--alert-fg:#F87171;--off-fg:#9A9A9F;
+  --ios-fill:rgba(120,120,128,.24);--ios-fill-hover:rgba(120,120,128,.34);--fill:rgba(120,120,128,.24);
+  --ios-seg-sel:#636366;--seg-sel:#636366;--ios-tab-sel:#2C2C2E;--card-border:transparent;--ios-dim:rgba(0,0,0,.6);
+  --glass-ctrl:rgba(28,28,30,.72);--glass-pop:rgba(28,28,30,.86);--glass-sel:#3A3A3C;--glass-label2:#D1D1D6;--edge-tint:rgba(0,0,0,.85);
+  --seg-ind-nav:linear-gradient(180deg,#F7F7F6,#F7F7F6);--seg-ind-seg:linear-gradient(180deg,#F7F7F6,#F7F7F6);
+  --tog-bg:#2C2C2E;--tog-sel-bg:#F7F7F6;--tog-sel-fg:#220F0A;--pri-btn-bg:#EC7B55;--pri-btn-fg:#220F0A;--card-shadow:none;}}
+/* ===== /레퍼런스 색상·곡률 ===== */
+
+/* ===== 20261214: 지도 확대(가로세로 비율 그대로) =====
+ * 접수 내용: 지도가 작아 센서·CCTV 점이 겹쳐 누르기 어려움(특히 모바일). 지도 칸은 단 너비가 한계라 더 키울 수 없어,
+ * 칸 크기는 그대로 두고 지도 그림만 확대하는 방식(+/− 버튼, 두 손가락 벌리기). 늘리지 않고 같은 배율로만 키움.
+ * 점·눌림 영역은 px 고정이라 확대하면 점 사이가 벌어짐. 1배에서는 예전과 똑같이 보임. */
+.mapwrap{position:relative;width:min(100%,577px);margin:0 auto}
+.mapbox{display:block;width:100%;aspect-ratio:1110/800;overflow:auto;border-radius:var(--radius-panel);scrollbar-width:none;touch-action:pan-x pan-y}
+.mapbox::-webkit-scrollbar{display:none}
+.mapbox.zoomed{overscroll-behavior:contain}
+.mapin{width:calc(100% * var(--mz,1));max-width:none;margin:0;flex:none}
+.mapzoom{position:absolute;right:8px;bottom:8px;display:flex;flex-direction:column;gap:6px;z-index:6}
+.mapzoom button{width:44px;height:44px;min-width:44px;padding:0;border:0;border-radius:50%;background:var(--card);color:var(--fg);font:600 20px/1 inherit;cursor:pointer;
+  box-shadow:0 0 0 1px var(--line),0 2px 8px rgba(0,0,0,.18)}
+.mapzoom button:active{background:var(--fill)}
+.mapzoom button:disabled{opacity:.35;cursor:default}
+.mapzoom button[hidden]{display:none}
+.mapzoom #mzReset{font-size:13px}
+
+/* ===== 20261214b: 지도 칸 자체를 키움(펼친 화면) =====
+ * 왼쪽(지도·그래프) 단을 오른쪽(조작·정보) 단보다 넓히고(1.25 : 1), 지도 카드 안쪽 여백을 줄이며, 지도 최대 폭 제한(577px)을 풀음.
+ * 가로세로 비율(1110:800)은 그대로. 플렉스(접힌 선이 가운데를 가르는 기기)는 기기 분할 기준이라 건드리지 않음. */
+@media (min-width:600px),(min-width:540px) and (min-aspect-ratio:2/3){
+  .layout{grid-template-columns:minmax(0,1.25fr) minmax(0,1fr)}
+  .mapcard{padding:12px}
+  .mapwrap{width:100%}
+}
+@media (min-width:600px) and (horizontal-viewport-segments:2),(min-width:540px) and (min-aspect-ratio:2/3) and (horizontal-viewport-segments:2){
+  .layout{grid-template-columns:env(viewport-segment-width 0 0,1fr) calc(env(viewport-segment-left 1 0,0px) - env(viewport-segment-right 0 0,0px)) env(viewport-segment-width 1 0,1fr)}
+}
+
+/* ===== 20261214d 리퀴드 글래스 강화 + 오른쪽 단 스크롤 라운드 클리핑 (펼친 화면 기준) =====
+ * 원인1(글래스가 사라짐): 20261214 리뉴얼의 `.card{box-shadow:var(--card-shadow)}`가 .ctrl 의 유리 가장자리(rim/float) 그림자를 덮어썼고,
+ *   배경도 흰 페이지 위 72% 흰색이라 유리가 아니라 흰 카드로 보였음. → 뒤에 색이 비치도록 하고 가장자리·반사를 다시 얹음.
+ * 원인2(네모 뒤로 지나감): 조작 카드(.ctrl)와 스크롤 영역(.rscroll)이 위아래로 나뉘어 있어, 스크롤 내용이 사각형 경계선에서 잘렸음.
+ *   → 조작 카드를 스크롤 영역 위에 띄우고(스크롤은 카드 뒤까지 이어짐) 카드의 둥근 모서리가 곧 경계가 되게 함. */
+:root{
+  --lg-blur:blur(22px) saturate(200%) brightness(1.05);
+  --lg-ctrl-bg:radial-gradient(120% 140% at 10% -30%,rgba(255,255,255,.80),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(255,255,255,.58),rgba(255,255,255,.30));
+  --lg-ctrl-edge:inset 0 1px 0 rgba(255,255,255,.95),inset 0 -1px 0 rgba(255,255,255,.35),inset 1px 0 0 rgba(255,255,255,.5),inset -1px 0 0 rgba(255,255,255,.35),
+                  inset 0 0 0 .5px rgba(255,255,255,.6),inset 0 0 22px rgba(255,255,255,.28),0 10px 30px rgba(34,15,10,.14),0 1px 3px rgba(34,15,10,.10);
+  --lg-glow:radial-gradient(420px 300px at 90% 0,rgba(236,123,85,.20),transparent 70%),radial-gradient(420px 300px at 10% 100%,rgba(255,170,110,.16),transparent 70%);
+  --lg-tabs-bg:linear-gradient(180deg,rgba(74,40,30,.78),rgba(34,15,10,.70));
+  --lg-chip:linear-gradient(180deg,rgba(255,255,255,.97),rgba(255,255,255,.86));
+  --lg-chip-edge:inset 0 1px 0 #fff,inset 0 -1px 1px rgba(236,123,85,.18),0 2px 6px rgba(34,15,10,.25);
+}
+:root[data-theme="dark"]{
+  --lg-ctrl-bg:radial-gradient(120% 140% at 10% -30%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(80,80,86,.52),rgba(28,28,30,.46));
+  --lg-ctrl-edge:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 .5px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.55);
+  --lg-glow:radial-gradient(420px 300px at 90% 0,rgba(236,123,85,.18),transparent 70%);
+  --lg-tabs-bg:linear-gradient(180deg,rgba(60,60,64,.8),rgba(28,28,30,.72));
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --lg-ctrl-bg:radial-gradient(120% 140% at 10% -30%,rgba(255,255,255,.22),rgba(255,255,255,0) 60%),linear-gradient(180deg,rgba(80,80,86,.52),rgba(28,28,30,.46));
+  --lg-ctrl-edge:inset 0 1px 0 rgba(255,255,255,.30),inset 0 -1px 0 rgba(255,255,255,.06),inset 0 0 0 .5px rgba(255,255,255,.12),0 10px 30px rgba(0,0,0,.55);
+  --lg-glow:radial-gradient(420px 300px at 90% 0,rgba(236,123,85,.18),transparent 70%);
+  --lg-tabs-bg:linear-gradient(180deg,rgba(60,60,64,.8),rgba(28,28,30,.72));
+}}
+html:root body{background-color:var(--bg);background-image:var(--lg-glow);background-repeat:no-repeat;background-attachment:fixed}
+html:root .card.ctrl{background:var(--lg-ctrl-bg);-webkit-backdrop-filter:var(--lg-blur);backdrop-filter:var(--lg-blur);box-shadow:var(--lg-ctrl-edge)}
+html:root .ctrl .tabs{background:var(--lg-tabs-bg);box-shadow:inset 0 1px 0 rgba(255,255,255,.22),inset 0 -1px 0 rgba(255,255,255,.05)}
+html:root .ctrl .tabs button.on{background:var(--lg-chip);box-shadow:var(--lg-chip-edge)}
+html:root .ctrl select{background:rgba(255,255,255,.42);box-shadow:inset 0 1px 0 rgba(255,255,255,.7),0 0 0 .5px rgba(34,15,10,.08)}
+:root[data-theme="dark"] .ctrl select{background:rgba(120,120,128,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]) .ctrl select{background:rgba(120,120,128,.30);box-shadow:inset 0 1px 0 rgba(255,255,255,.12)}}
+@media (prefers-reduced-transparency:reduce),(prefers-contrast:more){
+  html:root .card.ctrl{background:var(--card);-webkit-backdrop-filter:none;backdrop-filter:none}
+}
+
+/* 펼친 화면(두 단): 조작 카드를 스크롤 영역 위에 띄움 */
+@media (min-width:600px) and (min-height:401px),(min-width:540px) and (min-aspect-ratio:2/3) and (min-height:401px){
+  .pane-right{position:relative}
+  html:root .pane-right>.ctrl{position:absolute;left:12px;right:12px;top:12px;margin:0;z-index:5}
+  html:root .rscroll{padding-top:calc(var(--ctrl-h,128px) + 24px);
+    /* 맨 위 12px(카드 위쪽 여백)에는 스크롤 내용이 보이지 않게: 내용은 카드의 둥근 모서리 뒤로만 지나감 */
+    -webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 12px,#000 12px);mask-image:linear-gradient(to bottom,transparent 0,transparent 12px,#000 12px)}
+}
+@media (min-width:860px) and (min-height:401px){
+  html:root .pane-right>.ctrl{left:16px;right:16px;top:16px}
+  html:root .rscroll{padding-top:calc(var(--ctrl-h,128px) + 32px);-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 16px,#000 16px);mask-image:linear-gradient(to bottom,transparent 0,transparent 16px,#000 16px)}
+}
+/* ===== /리퀴드 글래스(모바일) ===== */
+
+/* 2026-12-17: 기간 설정의 시작·종료 날짜를 연/월/일 선택 상자로 */
+.psf .psd{flex:1;min-width:0;display:flex;align-items:center;gap:4px}
+.psf .psd select{flex:1 1 0;min-width:0;height:44px;border:0;border-radius:var(--radius-control);background:var(--fill);color:var(--fg);font:inherit;font-weight:400;font-size:16px;padding:0 6px;color-scheme:light dark}
+.psf .psd select:focus-visible{outline:2px solid var(--primary);outline-offset:2px}
+.psf .psu{flex:0 0 auto;font-weight:400}
+
+/* 2026-12-17c: 폰·접은 화면(한 단)에서 고정된 조작 카드(.ctrl) 위쪽 경계 너머로 올라간 스크롤 내용이
+   반투명·블러 처리된 상단 바(.top) 너머로 비쳐 보이던 문제 → 상단 바 뒤에 페이지 배경색의 불투명 막을 깔아 완전히 가림.
+   막은 상단 바 상자 안에만 있고(z-index:-1) 위쪽은 안전 영역(노치)까지 덮음. 펼친 화면(두 단)은 상단 바가 relative 라 영향 없음 */
+@media (max-width:599px){
+  html:root .top::before{content:"";position:absolute;left:0;right:0;bottom:0;top:calc(-1 * env(safe-area-inset-top,0px));z-index:0;background:var(--bg);pointer-events:none}
+  html:root .top>*{position:relative;z-index:1}
+}
